@@ -17,6 +17,14 @@ function getBallKey(seed, seedX, seedY) {
     );
 }
 
+function sendRay(x, y) {
+    console.log("Sending ray: ", x, y);
+}
+
+function toggleBall(x, y) {
+    console.log("Toggling ball: ", x, y);
+}
+
 const boxSize = 8;
 const date = new Date().toLocaleDateString();
 
@@ -53,12 +61,14 @@ for (let y = -1; y < boxSize + 1; y++) {
         else if (x == -1 || x == boxSize ||
             y == -1 || y == boxSize) {
             tableData.className = "ray";
+            tableData.addEventListener("click", function(){ sendRay(x, y); });
         }
         else {
             if (balls.has(cellToKey(x, y))) {
                 tableData.innerHTML = "o";
             }
             tableData.className = "cell";
+            tableData.addEventListener("click", function(){ toggleBall(x, y); });
         }
 
         tableRow.appendChild(tableData);
