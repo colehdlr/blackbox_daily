@@ -1,0 +1,23 @@
+table {
+    margin: auto;
+}
+
+td {
+    width: 20px;
+    height: 20px;
+    text-align: center;
+    border-style: outset;
+}
+
+.cell {
+    background: white;
+}
+
+.ray {
+    background-color: lightgray;
+}
+
+footer {
+    text-align: center;
+    margin-top: 12px;
+}
