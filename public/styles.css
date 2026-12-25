@@ -3,10 +3,14 @@ table {
 }
 
 td {
-    width: 20px;
-    height: 20px;
+    width: 30px;
+    height: 30px;
     text-align: center;
     border-style: outset;
+}
+
+.hidden {
+    visibility: hidden;
 }
 
 .cell {
