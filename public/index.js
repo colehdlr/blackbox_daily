@@ -21,46 +21,70 @@ let rayCount = 0;
 
 const boxSize = 8;
 function withinBox(x, y) {
-    return x == -1 || x == boxSize || y == -1 || y == boxSize;
+    return x >= 0 && x < boxSize && y >= 0 && y < boxSize;
 }
 
 function sendRay(startX, startY) {
     let x = startX;
     let y = startY;
-    let moveX = startX == -1 ? 1 : -1;
-    let moveY = startY == -1 ? 1 : -1;
-    
-    let hit = false;
-    
-    while (!hit && withinBox(x, y)) {
-        x += moveX;
-        y += moveY;
+    let moveX = 0;
+    let moveY = 0;
 
-        if (balls.has(cellToKey(x, y))) {
+    if (startX == -1) moveX = 1;
+    else if (startX == boxSize) moveX = -1;
+
+    if (startY == -1) moveY = 1;
+    else if (startY == boxSize) moveY = -1;
+            
+    let hit = false;
+    do {
+        let tempX = x + moveX;
+        let tempY = y + moveY;
+
+        if (balls.has(cellToKey(tempX, tempY))) {
             hit = true;
         }
-    }
+        else if (balls.has(cellToKey(tempX + moveY, tempY + moveX))) {
+            let temp = moveX;
+            moveX = moveY;
+            moveY = temp;
+            
+            moveX *= -1;
+            moveY *= -1;
+        }
+        else if (balls.has(cellToKey(tempX - moveY, tempY - moveX))) {
+            let temp = moveX;
+            moveX = moveY;
+            moveY = temp;
+        }
+        else {
+            x = tempX;
+            y = tempY;
+        }
+    } while (!hit && withinBox(x, y));
 
     rayCount++;
 
-    let start = document.getElementById(cellToKey(startX, startY)).innerHTML;
-    let end = document.getElementById(cellToKey(x, y)).innerHTML;
+    let startKey = cellToKey(startX, startY);
+    let endKey = cellToKey(x, y);
+    let start = document.getElementById(startKey);
+    let end = document.getElementById(endKey);
 
     if (hit) {
-        start = "H";
+        start.innerHTML = "H";
+    }
+    else if (startKey == endKey) {
+        start.innerHTML = "F";
     }
     else {
-        start = rayCount;
-        end = rayCount;
+        start.innerHTML = rayCount;
+        end.innerHTML = rayCount;
     }
-    
-    console.log("Sending ray: ", x, y);
 }
 
 function toggleBall(x, y) {
     console.log("Toggling ball: ", x, y);
 }
-
 
 const date = new Date().toLocaleDateString();
 
@@ -97,7 +121,7 @@ for (let y = -1; y < boxSize + 1; y++) {
             x == boxSize && (y == -1 || y == boxSize)) {
             tableData.className = "hidden";
         }
-        else if (withinBox(x, y)) {
+        else if (!withinBox(x, y)) {
             tableData.className = "ray";
             tableData.addEventListener("click", function(){ sendRay(x, y); });
         }
