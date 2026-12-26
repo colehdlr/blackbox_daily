@@ -1,5 +1,5 @@
 html {
-    background-image: url('images/background.png');
+    background-image: url('./images/background.png');
     background-color: #5a514a;
     font-family: Courier New, monospace;
     font-weight: bold;
