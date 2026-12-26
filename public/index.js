@@ -17,16 +17,19 @@ function getBallKey(seed, seedX, seedY) {
     );
 }
 
-let rayCount = 0;
-
-const boxSize = 8;
 function withinBox(x, y) {
     return x >= 0 && x < boxSize && y >= 0 && y < boxSize;
 }
 
 function sendRay(startX, startY) {
-    let x = startX;
-    let y = startY;
+    let startKey = cellToKey(startX, startY);
+    let start = document.getElementById(startKey);
+
+    if (start.innerHTML != "-") return;
+
+    raysUsed++;
+    raysUsedElement.innerHTML = "Rays used: " + raysUsed;
+    
     let moveX = 0;
     let moveY = 0;
 
@@ -35,16 +38,19 @@ function sendRay(startX, startY) {
 
     if (startY == -1) moveY = 1;
     else if (startY == boxSize) moveY = -1;
-            
+
+    let x = startX;
+    let y = startY;
     let hit = false;
+    
     do {
         let tempX = x + moveX;
         let tempY = y + moveY;
 
-        if (balls.has(cellToKey(tempX, tempY))) {
+        if (atoms.has(cellToKey(tempX, tempY))) {
             hit = true;
         }
-        else if (balls.has(cellToKey(tempX + moveY, tempY + moveX))) {
+        else if (atoms.has(cellToKey(tempX + moveY, tempY + moveX))) {
             let temp = moveX;
             moveX = moveY;
             moveY = temp;
@@ -52,7 +58,7 @@ function sendRay(startX, startY) {
             moveX *= -1;
             moveY *= -1;
         }
-        else if (balls.has(cellToKey(tempX - moveY, tempY - moveX))) {
+        else if (atoms.has(cellToKey(tempX - moveY, tempY - moveX))) {
             let temp = moveX;
             moveX = moveY;
             moveY = temp;
@@ -63,36 +69,98 @@ function sendRay(startX, startY) {
         }
     } while (!hit && withinBox(x, y));
 
-    rayCount++;
-
-    let startKey = cellToKey(startX, startY);
     let endKey = cellToKey(x, y);
-    let start = document.getElementById(startKey);
     let end = document.getElementById(endKey);
 
     if (hit) {
         start.innerHTML = "H";
+        start.classList.add('hit');
     }
     else if (startKey == endKey) {
-        start.innerHTML = "F";
+        start.innerHTML = "R";
+        start.classList.add("reflection");
     }
     else {
-        start.innerHTML = rayCount;
-        end.innerHTML = rayCount;
+        nextRay++;        
+
+        start.innerHTML = nextRay;
+        end.innerHTML = nextRay;
     }
 }
 
 function toggleBall(x, y) {
+    const key = cellToKey(x, y);
+
+    
+    if (guesses.has(key)) {
+        guesses.delete(key);
+    }
+    else if (guesses.size < 4) {
+        guesses.add(key);
+    }
+    else return;
+
+    document.getElementById(key).classList.toggle('selected');
     console.log("Toggling ball: ", x, y);
 }
 
-const date = new Date().toLocaleDateString();
+function openConfirm() {
+    dialog.showModal();
+}
 
-const balls = new Set();
+function closeConfirm() {
+    dialog.close();
+}
+
+function submitGuess() {
+    dialog.close();
+    document.getElementById("submit").innerHTML = "Submitted!";
+    document.getElementById("submit").disabled = true;
+
+    let success = true;
+    for (const key of atoms) {
+        if (guesses.has(key)) {
+            document.getElementById(key).classList.remove("selected");
+            document.getElementById(key).classList.add("correct");
+            guesses.delete(key);
+        }
+        else {
+            success = false;
+            document.getElementById(key).classList.add("missed");
+        }
+    }
+
+    for (const key of guesses) {
+        success = false;
+        document.getElementById(key).classList.remove("selected");
+        document.getElementById(key).classList.add("incorrect");
+    }
+
+    document.getElementById("game").style.pointerEvents = "none";
+
+    if (success) {
+        document.getElementById("complete").classList.add("success");
+        document.getElementById("complete").innerHTML = "Success!";
+    }
+    else {
+        document.getElementById("complete").classList.add("fail");
+        document.getElementById("complete").innerHTML = "Try again tomorrow.";
+    }
+}
+
+const dialog = document.getElementById("submitDialog");
+const raysUsedElement = document.getElementById("rays");
+const date = new Date().toLocaleDateString();
+const boxSize = 8;
+const atoms = new Set();
+const guesses = new Set();
 const seeds = [{x: 'blue',  y: 'green' },
                {x: 'red',   y: 'orange'},
                {x: 'pink',  y: 'purple'},
                {x: 'black', y: 'gray'  }];
+
+let raysUsed = 0;
+let nextRay = 0;
 
 // Gen ball positions
 for (const seed of seeds) {
@@ -100,13 +168,15 @@ for (const seed of seeds) {
 
     // In case of overlap
     let i = 0;
-    while(balls.has(key)) {
+    while(atoms.has(key)) {
         key = getBallKey(date + i.toString(), seed.x, seed.y);
         i++;
     }
         
-    balls.add(key);
+    atoms.add(key);
 }
+
+document.getElementById("date").innerHTML = date;
 
 // Make table
 for (let y = -1; y < boxSize + 1; y++) {
@@ -114,7 +184,6 @@ for (let y = -1; y < boxSize + 1; y++) {
 
     for (let x = -1; x < boxSize + 1; x++) {
         const tableData = document.createElement("td");
-        tableData.innerHTML = " ";
         tableData.id = cellToKey(x, y);
 
         if (x == -1      && (y == -1 || y == boxSize) ||
@@ -122,15 +191,11 @@ for (let y = -1; y < boxSize + 1; y++) {
             tableData.className = "hidden";
         }
         else if (!withinBox(x, y)) {
+            tableData.innerHTML = "-";
             tableData.className = "ray";
             tableData.addEventListener("click", function(){ sendRay(x, y); });
         }
         else {
-            // TEMP
-            if (balls.has(cellToKey(x, y))) {
-                tableData.innerHTML = "O";
-            }
-            // ENDTEMP
             tableData.className = "cell";
             tableData.addEventListener("click", function(){ toggleBall(x, y); });
         }

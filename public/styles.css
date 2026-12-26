@@ -1,12 +1,109 @@
+html {
+    background-image: url('images/background.png');
+    background-color: #5a514a;
+    font-family: Courier New, monospace;
+    font-weight: bold;
+    --outline-width: 2px;
+    --text-outline: calc(-1 * var(--outline-width)) 0 black, 0 var(--outline-width) black, var(--outline-width) 0 black, 0 calc(-1 * var(--outline-width)) black;
+}
+
+main {
+    color: white;
+    text-align: center;
+}
+
+#rays {
+    color: cyan;
+    text-shadow: var(--text-outline);
+    margin: 0;
+    margin-bottom: 8px;
+    margin-top: 6px;
+}
+
+#complete {
+    margin: 0;
+    margin-top: 4px;
+}
+
+#complete.success {
+    color: lime;
+}
+
+#complete.fail {
+    color: red;
+}
+
+dialog {
+    border-width: 3px;
+    border-style: outset;
+    text-align: center;
+}
+
+header {
+    text-align: center;
+}
+
+header h1, h2 {
+    margin: 0;
+    color: cyan;
+    text-shadow: var(--text-outline);
+}
+
+a:link {
+    color: cyan;
+}
+
+a:visited {
+    color: red;
+}
+
+a:hover {
+    color: lightgray;
+}
+
+button {
+    margin-top: 8px;
+    background: cyan;
+    border-color: cyan;
+    font-weight: bold;
+    font-family: Courier New, monospace;
+    font-size: 18px;
+    border-style: outset;
+    border-width: 3px;
+    min-width: 80px;
+    color: black;
+    cursor: pointer;
+}
+
+details {
+    background: black;
+    color: cyan;
+    padding: 8px;
+    margin: auto;
+    margin-bottom: 8px;
+    border-style: outset;
+    border-color: cyan;
+    border-width: 3px;
+    text-align: left;
+    max-width: 600px;
+}
+
 table {
     margin: auto;
 }
 
 td {
+    color: black;
+    font-size: 24px;
     width: 30px;
     height: 30px;
     text-align: center;
     border-style: outset;
+    cursor: pointer;
+}
+
+td:hover {
+    border-color: white;
 }
 
 .hidden {
@@ -14,14 +111,41 @@ td {
 }
 
 .cell {
-    background: white;
+    background: black;
+    border-color: cyan;
+}
+
+.cell.selected {
+    background: cyan;
+}
+
+.cell.correct {
+    background: lime;
+}
+
+.cell.missed {
+    background: orange;
+}
+
+.cell.incorrect {
+    background: red;
 }
 
 .ray {
-    background-color: lightgray;
+    background: lightgray;
+}
+
+.ray.hit {
+    color: red;
+    text-shadow: var(--text-outline);
+}
+
+.ray.reflection {
+    color: cyan;
+    text-shadow: var(--text-outline);
 }
 
 footer {
+    color: white;
     text-align: center;
-    margin-top: 12px;
 }

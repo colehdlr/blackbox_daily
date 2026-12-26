@@ -1,23 +1,45 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Blackbox Daily</title>
-        <link rel="stylesheet" href="styles.css">
-    </head>
-    
-    <body>
-        <header>
-            <h1>Blackbox Daily</h1>
-        </header>
-        <main>
-          <p>Daily puzzle game based on <a href="https://en.wikipedia.org/wiki/Black_Box_(game)">Blackbox</a>.</p>
-          <table id="game"></table>
-        </main>
-        <footer>
-            <i>Made by Cole.</i>
-        </footer>
-        <script src="index.js"></script>
-    </body>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Blackbox Daily</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  
+  <body>
+    <header>
+      <h2 id="date"></h2>
+      <h1>Blackbox Daily</h1>
+    </header>
+    <dialog id="submitDialog">
+      <p>Are you sure you want to submit?</p>
+      <button onclick="closeConfirm()">No</button>
+      <button onclick="submitGuess()">Yes</button>
+    </dialog>
+    <main>
+      <h2 id="complete"></h2>
+      <p id="rays">Rays used: 0</p>
+      <table id="game"></table>
+      <button id="submit" onclick="openConfirm()">Submit</button>
+    </main>
+    <footer>
+      <p>Daily puzzle game based on <a href="https://en.wikipedia.org/wiki/Black_Box_(game)">Blackbox</a>.</p>
+      <details open>
+        <summary><b>How to play:</b></summary>
+        <p>
+          Emit and observe rays to find the positions of the 4 atoms within the box.
+        </p>
+        <p>
+          Click the outer squares to emit rays and mark your guesses by clicking the inner squares. "Submit" ends the game and computes your daily score.
+        </p>
+        <ul>
+          <li>H = Hit</li>
+          <li>R = Reflection</li>
+        </ul>
+      </details>
+      <i>Made by Cole.</i>
+    </footer>
+    <script src="index.js"></script>
+  </body>
 </html>
